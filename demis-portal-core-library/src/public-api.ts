@@ -57,6 +57,7 @@ export * from './lib/formly/commons';
 export * from './lib/formly/notified-person-anonymous.config';
 export * from './lib/formly/notified-person-not-by-name.config';
 export * from './lib/formly/with-demis-formly-core';
+export * from './lib/formly/oneTimeCode.config';
 
 /***********************************************
  * SERVICES

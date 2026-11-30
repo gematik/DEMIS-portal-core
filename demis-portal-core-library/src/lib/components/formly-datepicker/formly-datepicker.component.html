@@ -18,6 +18,8 @@
     [for]="picker"
     (click)="onDatepickerToggleClick()"
     (keydown)="onDatepickerToggleClick()"
+    aria-label="Datumsauswahl öffnen"
+    [id]="field.id + '-datepicker-toggle'"
   />
 </ng-template>
 

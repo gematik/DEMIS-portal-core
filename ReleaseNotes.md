@@ -2,6 +2,12 @@
 
 # Release Notes Portal-Core
 
+## Release 4.5.2
+- Updated minor/patch versions of dependencies
+- Added required attribute to filterable select component
+- Added onetimecode field type to formly library
+- Minor a11y improvements
+
 ## Release 4.5.1
 - Updated @gematik/demis-portal-theme-library to 1.3.2
 - Added format hints to datepickers and abbreviated postal code fields
