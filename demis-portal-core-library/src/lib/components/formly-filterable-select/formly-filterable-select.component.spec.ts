@@ -68,6 +68,14 @@ describe('FormlyFilterableSelectComponent', () => {
       const selects = await loader.getAllHarnesses(MatSelectHarness);
       expect(selects.length).toBeGreaterThanOrEqual(1);
     });
+
+    it('should set aria-required according to the field required prop', async () => {
+      const requiredSelect = await loader.getHarness(MatSelectHarness.with({ selector: '#requiredSelect' }));
+      const optionalSelect = await loader.getHarness(MatSelectHarness.with({ selector: '#singleSelect' }));
+
+      expect(await (await requiredSelect.host()).getAttribute('aria-required')).toBe('true');
+      expect(await (await optionalSelect.host()).getAttribute('aria-required')).toBe('false');
+    });
   });
 
   describe('Single select', () => {

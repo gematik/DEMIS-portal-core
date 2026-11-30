@@ -19,6 +19,7 @@
   [id]="field.id!"
   [formControl]="formControl"
   [formlyAttributes]="field"
+  [required]="props.required ?? false"
   [multiple]="multiple()"
   [compareWith]="compareFn"
   [errorStateMatcher]="errorStateMatcher"
@@ -62,6 +63,7 @@
 
 @if (clearable() && hasValue()) {
   <button
+    [id]="field.id + '-clear'"
     type="button"
     mat-icon-button
     aria-label="Auswahl löschen"
