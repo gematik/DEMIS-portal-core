@@ -15,7 +15,8 @@
     find details in the "Readme" file.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { page } from 'vitest/browser';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { InteractivityChecker, LiveAnnouncer } from '@angular/cdk/a11y';
 
@@ -64,6 +65,22 @@ describe('RepeaterComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('exposes an empty repeater as a named group rather than a landmark', async () => {
+    document.body.appendChild(fixture.nativeElement);
+    onTestFinished(() => fixture.nativeElement.remove());
+
+    const emptyGroup = page.getByRole('group', { name: 'Keine Kontaktmöglichkeiten hinzugefügt' });
+    await expect.element(emptyGroup).toBeInTheDocument();
+    await expect.element(page.getByRole('region', { name: 'Keine Kontaktmöglichkeiten hinzugefügt' })).not.toBeInTheDocument();
+
+    await emptyGroup.getByRole('button', { name: 'Item hinzufügen' }).click();
+    await expect.element(page.getByRole('textbox', { name: 'E-Mail' })).toBeInTheDocument();
+    await expect.element(emptyGroup).not.toBeInTheDocument();
+
+    await page.getByRole('button', { name: 'E-Mail 1 entfernen' }).click();
+    await expect.element(emptyGroup).toBeInTheDocument();
   });
 
   describe('interaction focus', () => {
