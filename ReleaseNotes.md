@@ -2,6 +2,11 @@
 
 # Release Notes Portal-Core
 
+## Release 4.5.3
+- Updated minor/patch versions of dependencies
+- Improved accessibility of numbered step headers for screen readers
+- Prevented duplicate landmarks for empty repeater fields
+
 ## Release 4.5.2
 - Updated minor/patch versions of dependencies
 - Added required attribute to filterable select component

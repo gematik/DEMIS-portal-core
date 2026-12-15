@@ -1,4 +1,4 @@
-  <section [attr.aria-label]="repeaterAriaLabel" [class.single-input-field]="isSingleInputField">
+  <fieldset [attr.aria-label]="repeaterAriaLabel" [class.single-input-field]="isSingleInputField">
 
       @for (currentField of field.fieldGroup; let i = $index; track i) {
       <div class="repeated-item-with-delete-icon" [ngClass]="currentField.className">
@@ -25,5 +25,4 @@
         <span> {{ addButtonLabel }}</span>
       }
     </button>
-  </section>
-
+  </fieldset>
