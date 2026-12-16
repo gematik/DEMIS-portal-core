@@ -1,6 +1,6 @@
 {
   "name": "portal-core",
-  "version": "4.5.3",
+  "version": "4.5.4",
   "overrides": {
     "ajv": "^8.18.0",
     "browserslist": "4.29.6",
@@ -74,7 +74,7 @@
     "ngx-highlightjs": "14.0.1",
     "npm-run-all2": "9.1.0",
     "playwright": "1.65.1",
-    "rimraf": "6.1.4",
+    "rimraf": "6.1.5",
     "typescript": "5.9.3",
     "vitest": "4.1.12",
     "wait-on": "9.5.1"

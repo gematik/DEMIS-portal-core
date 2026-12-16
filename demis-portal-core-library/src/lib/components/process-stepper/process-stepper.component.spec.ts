@@ -16,12 +16,37 @@
  */
 
 import { beforeEach, describe, expect, it, type Mock, type MockedObject, vi } from 'vitest';
+import { page } from 'vitest/browser';
 import { StepperSelectionEvent } from '@angular/cdk/stepper';
-import { ElementRef, QueryList } from '@angular/core';
+import { ElementRef, QueryList, inputBinding } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { FormControl, Validators } from '@angular/forms';
 import { MatStep, MatStepper } from '@angular/material/stepper';
 import { MockBuilder, MockRender, MockedComponentFixture, ngMocks } from 'ng-mocks';
 import { DemisProcessStepperComponent, ProcessStep } from './process-stepper.component';
+
+describe('DemisProcessStepperComponent rendered headers', () => {
+  it('includes the visible number and label together in the accessible name', async () => {
+    const steps: ProcessStep[] = [
+      { key: 'person', label: 'Meldende Person', control: new FormControl('') },
+      { key: 'diagnosis', label: 'Diagnostik', control: new FormControl('') },
+    ];
+    TestBed.createComponent(DemisProcessStepperComponent, { bindings: [inputBinding('steps', () => steps)] });
+
+    await expect.element(page.getByRole('button', { name: '1 Meldende Person, Schritt 1 von 2, aktuell' })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: '2 Diagnostik, Schritt 2 von 2, noch nicht begonnen' })).toBeVisible();
+  });
+
+  it('includes a visible step description after its label in the accessible name', async () => {
+    const steps: ProcessStep[] = [{ key: 'person', label: 'Meldende Person', description: 'Weitere Angaben', control: new FormControl('') }];
+    TestBed.createComponent(DemisProcessStepperComponent, { bindings: [inputBinding('steps', () => steps)] });
+
+    const header = page.getByRole('button', { name: '1 Meldende Person Weitere Angaben, Schritt 1 von 1, aktuell' });
+    await expect.element(header).toBeVisible();
+    await expect.element(header).toHaveTextContent('1 Meldende Person Weitere Angaben');
+    await expect.element(header).toHaveAttribute('aria-describedby', 'step-description-1');
+  });
+});
 
 describe('DemisProcessStepperComponent', () => {
   let component: DemisProcessStepperComponent;
@@ -715,7 +740,7 @@ describe('DemisProcessStepperComponent', () => {
 
         component['postProcessRenderedSteps']();
 
-        expect(header.getAttribute('aria-label')).toBe('Schritt 2 von 3: Step 2, noch nicht begonnen');
+        expect(header.getAttribute('aria-label')).toBe('2 Step 2 Second step description, Schritt 2 von 3, noch nicht begonnen');
         expect(header.getAttribute('aria-describedby')).toBe('step-description-2');
         expect(header.getAttribute('tabindex')).toBe('-1');
         expect(header.hasAttribute('aria-current')).toBe(false);
@@ -732,9 +757,9 @@ describe('DemisProcessStepperComponent', () => {
 
         component['postProcessRenderedSteps']();
 
-        expect(currentHeader.getAttribute('aria-label')).toBe('Schritt 1 von 3: Step 1, aktuell');
+        expect(currentHeader.getAttribute('aria-label')).toBe('1 Step 1 First step description, Schritt 1 von 3, aktuell');
         expect(currentHeader.getAttribute('aria-current')).toBe('step');
-        expect(unavailableHeader.getAttribute('aria-label')).toBe('Schritt 2 von 3: Step 2, nicht verfügbar');
+        expect(unavailableHeader.getAttribute('aria-label')).toBe('2 Step 2 Second step description, Schritt 2 von 3, nicht verfügbar');
         expect(unavailableHeader.getAttribute('aria-disabled')).toBe('true');
         expect(unavailableHeader.getAttribute('tabindex')).toBe('-1');
       });
