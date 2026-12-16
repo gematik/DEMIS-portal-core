@@ -288,9 +288,10 @@ export class DemisProcessStepperComponent implements AfterViewInit, AfterViewChe
     isCurrentStep: boolean
   ): void {
     headerElement.setAttribute('aria-disabled', String(isDisabled));
+    const description = stepData.description ? ` ${stepData.description}` : '';
     headerElement.setAttribute(
       'aria-label',
-      `Schritt ${index + 1} von ${totalSteps}: ${stepData.label}, ${this.getStepStatus(stepData, isDisabled, isCurrentStep)}`
+      `${index + 1} ${stepData.label}${description}, Schritt ${index + 1} von ${totalSteps}, ${this.getStepStatus(stepData, isDisabled, isCurrentStep)}`
     );
     headerElement.setAttribute('tabindex', this.getStepTabIndex(isDisabled, isCurrentStep));
     headerElement.removeAttribute('aria-expanded');

@@ -2,6 +2,10 @@
 
 # Release Notes Portal-Core
 
+## Release 4.5.4
+- Updated minor/patch versions of dependencies
+- Fixed step header accessible names to include the visible number, label and optional description
+
 ## Release 4.5.3
 - Updated minor/patch versions of dependencies
 - Improved accessibility of numbered step headers for screen readers

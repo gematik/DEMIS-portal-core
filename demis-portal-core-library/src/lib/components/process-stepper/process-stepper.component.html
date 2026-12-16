@@ -80,7 +80,7 @@
       <!-- Enable multi line step labels with title and description -->
       @let stepNumber = index + 1;
       <ng-template matStepLabel>
-        <div id="step-label-{{ stepNumber }}" class="step-label">{{ step.label }}</div>
+        <div id="step-label-{{ stepNumber }}" class="step-label">{{ step.label }}{{ step.description ? ' ' : '' }}</div>
         @if (step.description) {
           <div id="step-description-{{ stepNumber }}" class="step-description">{{ step.description }}</div>
         }
