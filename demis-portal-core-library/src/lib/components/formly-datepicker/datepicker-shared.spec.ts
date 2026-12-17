@@ -15,18 +15,17 @@
     find details in the "Readme" file.
  */
 
-import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   detectPrecisionFromDateInGermanFormat,
   detectPrecisionFromIso,
   precisionToView,
   determinePrecisionAndFormat,
-  convertNonIsoFormats,
+  normalizeDatepickerValue,
   VALID_FORMATS,
   DEFAULT_PRECISION_LEVEL,
   DatePrecision,
 } from './datepicker-shared';
-import { FormControl } from '@angular/forms';
 
 describe('datepicker-shared', () => {
   describe('detectPrecisionFromDateGermanFormat', () => {
@@ -131,75 +130,23 @@ describe('datepicker-shared', () => {
     });
   });
 
-  describe('convertNonIsoFormats', () => {
-    let formControl: FormControl;
-    let setValueSpy: Mock;
-
-    beforeEach(() => {
-      formControl = new FormControl();
-      setValueSpy = vi.spyOn(formControl, 'setValue');
+  describe('normalizeDatepickerValue', () => {
+    it('converts German day and month values to ISO model values', () => {
+      expect(normalizeDatepickerValue('15.05.2025')).toBe('2025-05-15');
+      expect(normalizeDatepickerValue('05.2025')).toBe('2025-05');
     });
 
-    it('should convert German formats to ISO', () => {
-      // Day format with dots
-      convertNonIsoFormats(formControl, '15.05.2025', 'day', 'GERMAN');
-      expect(setValueSpy).toHaveBeenCalledWith('2025-05-15');
-
-      // Month format with dot
-      setValueSpy.mockClear();
-      convertNonIsoFormats(formControl, '05.2025', 'month', 'GERMAN');
-      expect(setValueSpy).toHaveBeenCalledWith('2025-05');
-
-      // Day format without dots
-      setValueSpy.mockClear();
-      convertNonIsoFormats(formControl, '15052025', 'day', 'GERMAN');
-      expect(setValueSpy).toHaveBeenCalledWith('2025-05-15');
-
-      // Month format without dot
-      setValueSpy.mockClear();
-      convertNonIsoFormats(formControl, '052025', 'month', 'GERMAN');
-      expect(setValueSpy).toHaveBeenCalledWith('2025-05');
+    it('converts German values without dots and with surrounding whitespace', () => {
+      expect(normalizeDatepickerValue('15052025')).toBe('2025-05-15');
+      expect(normalizeDatepickerValue('052025')).toBe('2025-05');
+      expect(normalizeDatepickerValue(' 15.05.2025 ')).toBe('2025-05-15');
     });
 
-    it('should not convert when no conversion needed', () => {
-      // Year precision (early return)
-      convertNonIsoFormats(formControl, '2025', 'year', 'GERMAN');
-      expect(setValueSpy).not.toHaveBeenCalled();
-
-      // ISO format
-      setValueSpy.mockClear();
-      convertNonIsoFormats(formControl, '2025-05-15', 'day', 'ISO');
-      expect(setValueSpy).not.toHaveBeenCalled();
-
-      // Null input
-      setValueSpy.mockClear();
-      convertNonIsoFormats(formControl, null as any, 'day', 'GERMAN');
-      expect(setValueSpy).not.toHaveBeenCalled();
-    });
-
-    it('should handle invalid inputs with null conversion', () => {
-      const testCases: Array<{
-        input: any;
-        precision: DatePrecision;
-      }> = [
-        { input: 'invalid-date', precision: 'day' },
-        { input: '', precision: 'day' },
-        { input: 123, precision: 'day' },
-        { input: '15.05', precision: 'day' },
-        { input: '05', precision: 'month' },
-        { input: '1505202', precision: 'day' },
-        { input: '05202', precision: 'month' },
-        // Test month precision with invalid inputs
-        { input: 'invalid-date', precision: 'month' },
-        { input: '', precision: 'month' },
-        { input: 123, precision: 'month' },
-      ];
-
-      testCases.forEach(({ input, precision }) => {
-        setValueSpy.mockClear();
-        convertNonIsoFormats(formControl, input, precision, 'GERMAN');
-        expect(setValueSpy).toHaveBeenCalledWith(null);
-      });
+    it('leaves ISO, year-only, invalid, and non-string values unchanged', () => {
+      expect(normalizeDatepickerValue('2025-05-15')).toBe('2025-05-15');
+      expect(normalizeDatepickerValue('2025')).toBe('2025');
+      expect(normalizeDatepickerValue('not-a-date')).toBe('not-a-date');
+      expect(normalizeDatepickerValue(null)).toBeNull();
     });
   });
 
