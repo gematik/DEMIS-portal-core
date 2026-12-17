@@ -2,6 +2,10 @@
 
 # Release Notes Portal-Core
 
+## Release 4.5.5
+- Updated minor/patch versions of dependencies
+- Exposed `normalizeDatepickerValue` in the public API to convert German date input to ISO model values
+
 ## Release 4.5.4
 - Updated minor/patch versions of dependencies
 - Fixed step header accessible names to include the visible number, label and optional description

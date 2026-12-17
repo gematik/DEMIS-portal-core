@@ -26,6 +26,7 @@ export * from './lib/components/actions-bar/actions-bar.component';
 export * from './lib/components/file-name-chip/file-name-chip.component';
 export * from './lib/components/file-select/file-select.component';
 export * from './lib/components/formly-datepicker/datepicker-validation-messages';
+export { normalizeDatepickerValue } from './lib/components/formly-datepicker/datepicker-shared';
 export * from './lib/components/formly-datepicker/formly-datepicker.component';
 export * from './lib/components/formly-repeater/formly-repeater.component';
 export * from './lib/components/formly-filterable-select/formly-filterable-select.component';

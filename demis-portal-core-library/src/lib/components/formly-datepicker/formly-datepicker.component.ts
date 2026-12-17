@@ -28,12 +28,12 @@ import { format, isValid, parse } from 'date-fns';
 import { de } from 'date-fns/locale';
 import { Subject, takeUntil } from 'rxjs';
 import {
-  convertNonIsoFormats,
   DatepickerCustomProps,
   DatePrecision,
   DEFAULT_PRECISION_LEVEL,
   detectPrecisionFromDateInGermanFormat,
   determinePrecisionAndFormat,
+  normalizeDatepickerValue,
   precisionToView,
   SupportedDateFormat,
   VALID_FORMATS,
@@ -185,7 +185,10 @@ export class FormlyDatepickerComponent extends FieldType<FieldTypeConfig> implem
   }
 
   private processPrecisionValue(value: string, precision: DatePrecision, format: SupportedDateFormat): void {
-    convertNonIsoFormats(this.formControl, value, precision, format);
+    const normalizedValue = normalizeDatepickerValue(value);
+    if (normalizedValue !== value) {
+      this.formControl.setValue(normalizedValue);
+    }
 
     if (this.isGermanFormatInvalid(value, precision, format)) {
       this.formControl.setErrors({ invalidDate: true });

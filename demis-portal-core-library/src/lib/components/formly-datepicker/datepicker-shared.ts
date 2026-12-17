@@ -18,7 +18,6 @@
 import { FormlyFieldProps } from '@ngx-formly/core';
 import { MatCalendarView } from '@angular/material/datepicker';
 import { isValid, parseISO } from 'date-fns';
-import { FormControl } from '@angular/forms';
 
 export type DatePrecision = 'day' | 'month' | 'year';
 export type SupportedDateFormat = 'ISO' | 'GERMAN';
@@ -98,61 +97,28 @@ export function detectPrecisionFromIso(isoString: string): DatePrecision | null 
   return null;
 }
 
-function parseGermanDate(input: any, precision: DatePrecision): string[] | null {
-  if (!input || typeof input !== 'string') {
-    return null;
-  }
-
-  // Remove whitespace and check for dot-separated format
+// Callers must pass input already validated by detectPrecisionFromDateInGermanFormat.
+function parseGermanDate(input: string, precision: 'day' | 'month'): string[] {
   const cleaned = input.trim();
-  let parts: string[] = [];
 
   if (cleaned.includes('.')) {
-    // Split by dots if present
-    parts = cleaned.split('.').filter(Boolean);
-  } else {
-    // If no dots: try to parse based on expected length
-    switch (precision) {
-      case 'day':
-        if (cleaned.length === 8) {
-          parts = [cleaned.slice(0, 2), cleaned.slice(2, 4), cleaned.slice(4)];
-        }
-        break;
-      case 'month':
-        if (cleaned.length === 6) {
-          parts = [cleaned.slice(0, 2), cleaned.slice(2)];
-        }
-        break;
-    }
+    return cleaned.split('.');
   }
 
-  return parts;
+  // Without dots the fields have fixed widths: DDMMYYYY or MMYYYY
+  return precision === 'day' ? [cleaned.slice(0, 2), cleaned.slice(2, 4), cleaned.slice(4)] : [cleaned.slice(0, 2), cleaned.slice(2)];
 }
 
-function convertGermanDateToISOWithPrecision(value: any, precision: DatePrecision): string | null {
+function convertGermanDateToISOWithPrecision(value: string, precision: 'day' | 'month'): string {
   const dateParts = parseGermanDate(value, precision);
 
-  if (!dateParts) {
-    return null;
+  if (precision === 'day') {
+    const [day, month, year] = dateParts;
+    return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
   }
 
-  switch (precision) {
-    case 'day':
-      if (dateParts.length === 3) {
-        const [day, month, year] = dateParts;
-        return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
-      }
-      break;
-
-    case 'month':
-      if (dateParts.length === 2) {
-        const [month, year] = dateParts;
-        return `${year}-${month.padStart(2, '0')}`;
-      }
-      break;
-  }
-
-  return null; // Invalid format
+  const [month, year] = dateParts;
+  return `${year}-${month.padStart(2, '0')}`;
 }
 
 export function determinePrecisionAndFormat(value: string): { precision: DatePrecision | null; format: SupportedDateFormat } {
@@ -167,15 +133,21 @@ export function determinePrecisionAndFormat(value: string): { precision: DatePre
   return { precision: detectPrecisionFromIso(value), format: 'ISO' };
 }
 
-export function convertNonIsoFormats(formControl: FormControl, newValue: string, precision: DatePrecision, format: SupportedDateFormat) {
-  if (precision === 'year') {
-    return;
+/**
+ * Normalizes a datepicker model value without requiring an instantiated datepicker control.
+ * German input is converted to the ISO model format; ISO values and unrecognized values are
+ * returned unchanged so the datepicker can report validation errors for them.
+ *
+ * @param value Programmatic datepicker value.
+ * @returns The normalized ISO value, or the original value when no conversion applies.
+ */
+export function normalizeDatepickerValue(value: unknown): unknown {
+  if (typeof value !== 'string') {
+    return value;
   }
-
-  if (format === 'GERMAN') {
-    const converted = convertGermanDateToISOWithPrecision(newValue, precision);
-    if (converted !== newValue) {
-      formControl.setValue(converted);
-    }
+  const { precision, format } = determinePrecisionAndFormat(value);
+  if (format !== 'GERMAN' || precision === null || precision === 'year') {
+    return value;
   }
+  return convertGermanDateToISOWithPrecision(value, precision);
 }

@@ -25,7 +25,7 @@ import { MaxContainerHeightService } from '../../services/max-container-height.s
 
 describe('TiledContentComponent', () => {
   let component: TiledContentComponent;
-  let fixture: MockedComponentFixture<TiledContentComponent, TiledContentComponent>;
+  let fixture: MockedComponentFixture<TiledContentComponent>;
 
   beforeEach(() => MockBuilder(TiledContentComponent).mock(CommonModule).mock(MatSidenavModule));
 
